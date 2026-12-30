@@ -145,6 +145,9 @@ public partial class MainWindowViewModel : ViewModelBase
         }
     }
 
+    private readonly IWebSocketCaptureService _webSocketService;
+    public WebSocketViewModel CreateWebSocket() => new(_webSocketService);
+
     private readonly ILogService _logService;
     private readonly ILogSourceRouter _logSourceRouter;
     private readonly IRoundEndStyleService _roundEndStyle;
@@ -320,8 +323,9 @@ public partial class MainWindowViewModel : ViewModelBase
     public string TimeLabel => $"От {TimeSpan.FromSeconds(FromSecond):c} до {TimeSpan.FromSeconds(ToSecond):c} · Всего {TimeSpan.FromSeconds(MaximumSecond):c}";
     public string CountLabel => $"Показано: {Logs.Count:N0} · Всего: {TotalCount:N0}";
 
-    public MainWindowViewModel(ILogService logService, ILogSourceRouter logSourceRouter, IMapPreparationService mapPreparation, IMapViewService mapViewService, IThemeService themeService, IRoundEndStyleService roundEndStyle, IEmojiService emojiService, IUpdateService updateService)
+    public MainWindowViewModel(ILogService logService, ILogSourceRouter logSourceRouter, IMapPreparationService mapPreparation, IMapViewService mapViewService, IThemeService themeService, IRoundEndStyleService roundEndStyle, IEmojiService emojiService, IUpdateService updateService, IWebSocketCaptureService webSocketService)
     {
+        _webSocketService = webSocketService;
         _updateService = updateService;
         _emojiService = emojiService;
         _roundEndStyle = roundEndStyle;

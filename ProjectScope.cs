@@ -9,6 +9,7 @@ public static class ProjectScope
     public static IContainer Build()
     {
         var builder = new ContainerBuilder();
+        builder.Register(_ => new WebSocketCaptureService()).As<IWebSocketCaptureService>().SingleInstance();
         builder.Register(_ => new UpdateService()).As<IUpdateService>().SingleInstance();
         builder.Register(_ => new EmojiService()).As<IEmojiService>().SingleInstance();
         builder.Register(_ => new RoundEndStyleService()).As<IRoundEndStyleService>().SingleInstance();
@@ -25,7 +26,7 @@ public static class ProjectScope
         builder.Register(_ => new MapPreparationService()).As<IMapPreparationService>().SingleInstance();
         builder.Register(_ => new MapViewService()).As<IMapViewService>().SingleInstance();
         builder.Register(scope => new MainWindowViewModel(scope.Resolve<ILogService>(), scope.Resolve<ILogSourceRouter>(),
-            scope.Resolve<IMapPreparationService>(), scope.Resolve<IMapViewService>(), scope.Resolve<IThemeService>(), scope.Resolve<IRoundEndStyleService>(), scope.Resolve<IEmojiService>(), scope.Resolve<IUpdateService>())).SingleInstance();
+            scope.Resolve<IMapPreparationService>(), scope.Resolve<IMapViewService>(), scope.Resolve<IThemeService>(), scope.Resolve<IRoundEndStyleService>(), scope.Resolve<IEmojiService>(), scope.Resolve<IUpdateService>(), scope.Resolve<IWebSocketCaptureService>())).SingleInstance();
         return builder.Build();
     }
 }

@@ -1,0 +1,123 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Loggepector.ViewModels"
+        xmlns:models="using:Loggepector.Models"
+        xmlns:views="using:Loggepector.Views"
+        x:Class="Loggepector.Views.WebSocketWindow" x:DataType="vm:WebSocketViewModel"
+        Title="WebSocket · Live logs" Width="1100" Height="750" MinWidth="700" MinHeight="450">
+    <Grid Margin="16" RowDefinitions="Auto,Auto,Auto,*,Auto,Auto" RowSpacing="8">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBox Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}" Watermark="Фильтр по тексту и плашкам" />
+                <Button Grid.Column="1" Content="Типы ▾">
+                    <Button.Flyout>
+                        <Flyout>
+                            <Grid RowDefinitions="Auto,*" RowSpacing="6">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Button Content="Снять все" Command="{Binding ClearTypeFiltersCommand}" Padding="6,2" />
+                                    <Button Content="IC" Command="{Binding FilterIcCommand}" Padding="8,2" />
+                                    <Button Content="OOC" Command="{Binding FilterOocCommand}" Padding="8,2" />
+                                </StackPanel>
+                            <ScrollViewer Grid.Row="1" MaxHeight="320">
+                                <ItemsControl ItemsSource="{Binding LogTypes}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:LogTypeViewModel">
+                                            <Button Command="{Binding CycleFilterCommand}" Background="Transparent"
+                                                    BorderThickness="0" Padding="2,3" HorizontalAlignment="Stretch"
+                                                    HorizontalContentAlignment="Left" ToolTip.Tip="{Binding FilterDescription}">
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <Border Width="20" Height="20" CornerRadius="3" BorderThickness="1"
+                                                            BorderBrush="{Binding FilterColor}">
+                                                        <TextBlock Text="{Binding FilterMark}" Foreground="{Binding FilterColor}"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    </Border>
+                                                    <TextBlock Text="{Binding Label}" Foreground="{Binding TypeColor}" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                            </Grid>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+
+        </Grid>
+                    <ItemsControl Grid.Row="1" ItemsSource="{Binding SearchBadges}" IsVisible="{Binding HasSearchBadges}" VerticalAlignment="Center">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SearchBadgeViewModel">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,6,0" Spacing="2">
+                                    <ToggleButton Content="!" Classes="badgeExclude" IsChecked="{Binding IsExcluded, Mode=OneWay}"
+                                                  Padding="4,0" MinHeight="0" Height="24"
+                                                  ToolTip.Tip="Исключать записи с этой плашкой"
+                                                  Command="{Binding $parent[Window].((vm:WebSocketViewModel)DataContext).ToggleSearchBadgeExclusionCommand}"
+                                                  CommandParameter="{Binding}" />
+                                    <views:LogMessageTextBlock Parts="{Binding Parts}" AllowTextSelection="False" VerticalAlignment="Center" />
+                                    <Button Content="×" Padding="3,0" MinHeight="0" Height="24"
+                                            ToolTip.Tip="Убрать плашку из поиска"
+                                            Command="{Binding $parent[Window].((vm:WebSocketViewModel)DataContext).RemoveSearchBadgeCommand}"
+                                            CommandParameter="{Binding}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+        <Border Grid.Row="2" IsVisible="{Binding IsFindVisible}" Padding="6" BorderBrush="Gray" BorderThickness="1" CornerRadius="3">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="6">
+                <TextBox x:Name="FindBox" Text="{Binding FindText, UpdateSourceTrigger=PropertyChanged}" Watermark="Найти в записях" />
+                <TextBlock Grid.Column="1" Text="{Binding FindCountLabel}" VerticalAlignment="Center" />
+                <Button Grid.Column="2" Content="↑" Command="{Binding FindPreviousCommand}" />
+                <Button Grid.Column="3" Content="↓" Command="{Binding FindNextCommand}" />
+                <Button Grid.Column="4" Content="×" Command="{Binding CloseFindCommand}" />
+            </Grid>
+        </Border>
+        <ListBox Grid.Row="3" x:Name="LogsList" ItemsSource="{Binding Messages}" SelectionMode="Multiple" AutoScrollToSelectedItem="False"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                 ScrollViewer.AllowAutoHide="False" Padding="0">
+            <ListBox.Styles>
+                <Style Selector="ListBoxItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                    <Setter Property="MinHeight" Value="30" />
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="Margin" Value="0" />
+                </Style>
+            </ListBox.Styles>
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="models:WebSocketLog">
+                    <Border Background="{Binding Background}" Padding="8,4" HorizontalAlignment="Stretch">
+                        <Grid ColumnDefinitions="100,110,*,Auto" ColumnSpacing="8">
+                            <TextBlock Text="{Binding TimeLabel}" ToolTip.Tip="{Binding SourceLabel}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Type}" Foreground="{Binding TypeColor}" />
+                            <views:LogMessageTextBlock Grid.Column="2" Parts="{Binding Parts}" TextWrapping="Wrap" AllowTextSelection="False" Focusable="False"
+                                    HighlightText="{Binding $parent[Window].((vm:WebSocketViewModel)DataContext).ActiveFindText}"
+                                    BadgeSearchCommand="{Binding $parent[Window].((vm:WebSocketViewModel)DataContext).SearchBadgeCommand}" />
+                            <Button Grid.Column="3" Content="RAW" Padding="5,1" VerticalAlignment="Top"
+                                    Command="{Binding $parent[Window].((vm:WebSocketViewModel)DataContext).ToggleRawCommand}"
+                                    CommandParameter="{Binding}" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <StackPanel Grid.Row="4" Spacing="4">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <TextBlock Text="{Binding CountLabel}" ToolTip.Tip="{Binding Status}" />
+                <TextBlock Text="{Binding CopyNotice}" />
+            </StackPanel>
+            <TextBlock Text="{Binding Status}" IsVisible="{Binding HasServerError}" Foreground="IndianRed" TextWrapping="Wrap" />
+        </StackPanel>
+        <Border Grid.Row="5" IsVisible="{Binding HasRawMessage}" BorderThickness="1"
+                BorderBrush="Gray" CornerRadius="3" Padding="8">
+            <Grid RowDefinitions="Auto,Auto,180" RowSpacing="6">
+                <TextBlock Text="{Binding RawMessage.SourceLabel}" TextWrapping="Wrap" />
+                <SelectableTextBlock Grid.Row="1" Text="{Binding RawMessage.Path}" TextWrapping="Wrap" />
+                <TextBox Grid.Row="2" Text="{Binding RawMessage.ReadableRaw, Mode=OneWay}" IsReadOnly="True"
+                         AcceptsReturn="True" TextWrapping="Wrap" FontFamily="Consolas,monospace"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

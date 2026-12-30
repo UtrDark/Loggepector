@@ -124,6 +124,7 @@
                 <Button Content="Filter" Click="OpenSearch" />
                 <Button Content="PlayersInfo" Click="OpenPlayersInfo" IsEnabled="{Binding CanShowPlayersInfo}" />
                 <Button Content="MapView" Click="OpenMapView" IsEnabled="{Binding CanOpenMap}" />
+                <Button Content="WebSocket" Click="OpenWebSocket" />
             </StackPanel>
             <Button IsEnabled="{Binding CanOpenFile}" HorizontalAlignment="Left" MaxWidth="260"
                     HorizontalContentAlignment="Left" Margin="8,0,0,0" Height="30" MinHeight="0" Padding="8,2">

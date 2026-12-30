@@ -20,6 +20,7 @@ using Loggepector.Models;
 using Loggepector.Services;
 
 namespace Loggepector.Views;
+
 public partial class MainWindow : Window
 {
     private readonly CancellationTokenSource _mapPreparationCancellation = new();
@@ -27,6 +28,9 @@ public partial class MainWindow : Window
 
     private bool _isCopyingLogs;
     private NativeWebDialog? _roundEndBrowser;
+    private readonly List<WebSocketWindow> _webSocketWindows = new();
+    private readonly IWebSocketWindowSettingsService _webSocketSettings = new WebSocketWindowSettingsService();
+    private bool _webSocketSettingsLoaded;
     private readonly List<PlayersInfoWindow> _playerWindows = new();
 
     public MainWindow()
@@ -36,8 +40,12 @@ public partial class MainWindow : Window
         Opened += InitializeFind;
         Opened += InitializeMapTools;
         Opened += CheckForUpdates;
+        Opened += RestoreWebSocketWindows;
+        Closing += SaveWebSocketWindows;
         Closed += (_, _) =>
         {
+            foreach (var window in _webSocketWindows.ToArray())
+                window.Close();
             _roundEndBrowser?.Close();
             _mapWindow?.Close();
             foreach (var window in _playerWindows.ToArray())
@@ -286,6 +294,47 @@ public partial class MainWindow : Window
     {
         var viewModel = (MainWindowViewModel)DataContext!;
         viewModel.IsSearchVisible = false;
+    }
+
+    private void RestoreWebSocketWindows(object? sender, EventArgs e)
+    {
+        Opened -= RestoreWebSocketWindows;
+        try
+        {
+            var windows = _webSocketSettings.Load();
+            _webSocketSettingsLoaded = true;
+            foreach (var settings in windows) CreateWebSocketWindow(settings);
+        }
+        catch (Exception exception)
+        {
+            ((MainWindowViewModel)DataContext!).ErrorMessage = $"Не удалось восстановить WebSocket-окна: {exception.Message}";
+        }
+    }
+
+    private void SaveWebSocketWindows(object? sender, WindowClosingEventArgs e)
+    {
+        if (!_webSocketSettingsLoaded)
+        {
+            ((MainWindowViewModel)DataContext!).ErrorMessage = "Настройки WebSocket-окон не сохранены: исходный JSON не удалось прочитать.";
+            return;
+        }
+        try { _webSocketSettings.Save(_webSocketWindows.Select(window => window.CaptureSettings()).ToArray()); }
+        catch (Exception exception)
+        {
+            e.Cancel = true;
+            ((MainWindowViewModel)DataContext!).ErrorMessage = $"Не удалось сохранить WebSocket-окна: {exception.Message}";
+        }
+    }
+
+    private void OpenWebSocket(object? sender, RoutedEventArgs e) => CreateWebSocketWindow();
+
+    private void CreateWebSocketWindow(WebSocketWindowSettings? settings = null)
+    {
+        var window = new WebSocketWindow { DataContext = ((MainWindowViewModel)DataContext!).CreateWebSocket() };
+        if (settings is not null) window.RestoreSettings(settings);
+        _webSocketWindows.Add(window);
+        window.Closed += (_, _) => _webSocketWindows.Remove(window);
+        window.Show();
     }
 
     private void OpenMapView(object? sender, RoutedEventArgs e) => GetMapWindow().Activate();

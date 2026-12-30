@@ -27,7 +27,13 @@ public partial class App : Application
             // More info: https://docs.avaloniaui.net/docs/guides/development-guides/data-validation#manage-validationplugins
             DisableAvaloniaDataAnnotationValidation();
             var scope = ProjectScope.Build();
-            desktop.Exit += (_, _) => scope.Dispose();
+            var webSocket = scope.Resolve<IWebSocketCaptureService>();
+            desktop.Exit += (_, _) =>
+            {
+                webSocket.Stop();
+                scope.Dispose();
+            };
+            webSocket.Start();
             string? themeError = null;
             try
             {
