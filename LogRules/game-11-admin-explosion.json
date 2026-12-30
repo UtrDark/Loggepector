@@ -1,0 +1,20 @@
+{
+  "type": "GAME",
+  "match": "(?is)^(?:ADMIN LOG:\\s*)?Explosion with size \\((?<Size>[^)]+)\\) in (?<Area>[^()\\r\\n]*?)(?:\\s*\\(+(?<x>-?\\d+)\\s*,\\s*(?<y>-?\\d+)\\s*,\\s*(?<z>-?\\d+)\\)\\)*)?\\s*(?:\\(\\))?\\.\\s+Possible cause:\\s*(?<Cause>.*?)\\.\\s+Last fingerprints:\\s*(?:(?:\\*?null\\*?(?:\\(\\))?(?:\\s+0)?)|(?:(?:[^/\\r\\n]+?)/\\((?<Actor>[^)]+)\\)(?: \\(mob_\\d+\\))?|(?<Actor>.+?)))\\.?$",
+  "extractTags": {
+    "Actor": "@Actor",
+    "Size": "@Size",
+    "Cause": "@Cause",
+    "Area": "@Area"
+  },
+  "tagKinds": {
+    "Actor": "CharacterName",
+    "Size": "DamageType",
+    "Cause": "Item",
+    "Area": "Area"
+  },
+  "formatString": "Explosion {Actor} {Size} {Cause} {Area}",
+  "extractCoord": "\\((?<x>-?\\d+)\\s*,\\s*(?<y>-?\\d+)\\s*,\\s*(?<z>-?\\d+)\\)",
+  "resultType": "EXPLOSION",
+  "fastMatch": "ADMIN LOG:"
+}

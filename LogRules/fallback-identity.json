@@ -1,0 +1,13 @@
+{
+  "type": "*",
+  "match": "^(?<Ckey>\\*no key\\*|[^\\s/()]+)/\\((?<Actor>[^)\\r\\n]+)\\)(?: \\(mob_\\d+\\))?$",
+  "extractTags": {
+    "Ckey": "@Ckey",
+    "Actor": "@Actor"
+  },
+  "tagKinds": {
+    "Ckey": "CKey",
+    "Actor": "CharacterName"
+  },
+  "formatString": "{Ckey} {Actor}"
+}

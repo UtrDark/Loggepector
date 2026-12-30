@@ -1,0 +1,5 @@
+{
+  "type": "MISC",
+  "stage": "ticketActor",
+  "match": "^(?<key>[^\\s]+) \\(as (?<name>.*?) at -?\\d+,\\s*-?\\d+,\\s*-?\\d+\\)"
+}

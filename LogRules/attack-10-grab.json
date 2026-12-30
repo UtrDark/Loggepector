@@ -1,0 +1,26 @@
+{
+  "type": "ATTACK",
+  "match": "^(?:(?<Ckey>[^/\\r\\n]+?)/\\((?<Actor>[^)\\r\\n]+)\\)|(?<Actor>[^(\\r\\n]+?))(?: \\(mob_\\d+\\))? (?<Action>grabbed) (?:(?<TargetKey>[^/\\r\\n]+?)/\\((?<Target>[^)\\r\\n]+)\\)|(?<Target>[^(\\r\\n]+?))(?: \\(mob_\\d+\\))? (?<Item>passive grab|aggressive grab|neck grab|kill grab)(?<Details>[^()\\r\\n]*)(?: \\((?<Area>[^()\\r\\n]+?)\\s*\\(-?\\d+,\\s*-?\\d+,\\s*-?\\d+\\)\\))?$",
+  "extractTags": {
+    "Ckey": "@Ckey",
+    "Actor": "@Actor",
+    "Action": "@Action",
+    "TargetKey": "@TargetKey",
+    "Target": "@Target",
+    "Item": "@Item",
+    "Details": "@Details",
+    "Area": "@Area"
+  },
+  "tagKinds": {
+    "Ckey": "CKey",
+    "Actor": "CharacterName",
+    "Action": "Action",
+    "TargetKey": "CKey",
+    "Target": "CharacterName",
+    "Item": "Item",
+    "Details": "Text",
+    "Area": "Area"
+  },
+  "formatString": "{Ckey} {Actor} {Action} {TargetKey} {Target} {Item}{Details} {Area}",
+  "extractCoord": "\\([^()\\r\\n]+?\\(\\s*(?<x>-?\\d+)\\s*,\\s*(?<y>-?\\d+)\\s*,\\s*(?<z>-?\\d+)\\s*\\)\\s*\\)"
+}

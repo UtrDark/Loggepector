@@ -1,0 +1,12 @@
+{
+  "type": "GAME",
+  "resultType": "FORBIDDEN",
+  "match": "(?i) has attempted to say forbidden word\\.",
+  "extractTags": {
+    "Message": "^[\\s\\S]*$"
+  },
+  "tagKinds": {
+    "Message": "Text"
+  },
+  "formatString": "{Message}"
+}

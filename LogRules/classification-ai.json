@@ -1,0 +1,7 @@
+{
+  "type": "*",
+  "classifyTag": {
+    "match": "(?<tag>\\[FAI\\]|FORCED by AI Controller)",
+    "resultType": "AI"
+  }
+}

@@ -42,7 +42,10 @@ public static class LogDisplayConfig
             [LogMessagePartKind.Health] = CreateBadgeStyle("#61B390"),
             [LogMessagePartKind.DamageType] = CreateBadgeStyle("#CD6464"),
             [LogMessagePartKind.Area] = CreateBadgeStyle("#829BAE"),
-            [LogMessagePartKind.Ticket] = CreateBadgeStyle("#D2AB62")
+            [LogMessagePartKind.Ticket] = CreateBadgeStyle("#D2AB62"),
+            [LogMessagePartKind.Pressure] = CreateBadgeStyle("#57B8F0"),
+            [LogMessagePartKind.Temperature] = CreateBadgeStyle("#E99A45"),
+            [LogMessagePartKind.Class] = CreateBadgeStyle("#829BAE")
         };
 
     private static (IBrush Foreground, IBrush Background, IBrush Border) CreateBadgeStyle(string value)
@@ -90,6 +93,7 @@ public static class LogDisplayConfig
             ["SAY"] = CreateStyle("#4C9A63"),
             ["ANOUNCE"] = CreateStyle("#B68A36"),
             ["EXPLOSION"] = CreateStyle("#E08036"),
+            ["TTV"] = CreateStyle("#D29B45"),
             ["AI"] = CreateStyle("#E99A45"),
             ["RADIO"] = CreateStyle("#468CC6"),
             ["MISC"] = CreateStyle("#9B78B5"),
@@ -109,6 +113,8 @@ public static class LogDisplayConfig
     {
         if (Channels.TryGetValue(channel, out var style))
             return style;
+        foreach (var named in Channels.Values)
+            if (named.Text.Equals(channel, StringComparison.OrdinalIgnoreCase)) return named;
         var palette = GetPaletteStyle(channel);
         return (channel, palette.Foreground, palette.Background, palette.Foreground);
     }

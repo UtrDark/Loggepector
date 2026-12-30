@@ -28,19 +28,12 @@
         </Style>
     </Window.Styles>
     <Grid Margin="20" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,*,Auto">
-        <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto" Margin="0,0,0,6">
-            <Button Content="Открыть .log" Click="OpenLogFile" IsEnabled="{Binding CanOpenFile}" />
-            <Button Grid.Column="1" x:Name="BigLogButton" Content="Open big log" IsEnabled="{Binding CanOpenFile}" Margin="8,0,0,0">
-                <Button.Flyout>
-                    <Flyout>
-                        <StackPanel Spacing="6">
-                            <Button Content="Папка раунда…" Click="OpenBigLogFolder" />
-                            <Button Content="Архив .7z…" Click="OpenBigLogArchive" />
-                        </StackPanel>
-                    </Flyout>
-                </Button.Flyout>
-            </Button>
-            <Button Grid.Column="2" Content="Выбрать репу ▾" Click="RefreshResources" Margin="8,0,0,0" IsEnabled="{Binding CanOpenFile}">
+        <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" Margin="0,0,0,6">
+            <StackPanel Orientation="Horizontal" Spacing="6" IsEnabled="{Binding CanOpenFile}">
+                <Button Content="Файл" Click="OpenLogFile" />
+                <Button Content="Папка" Click="OpenLogFolder" />
+            </StackPanel>
+            <Button Grid.Column="1" Content="Выбрать репу ▾" Click="RefreshResources" Margin="8,0,0,0" IsEnabled="{Binding CanOpenFile}">
                 <Button.Flyout>
                     <Flyout FlyoutPresenterClasses="resources">
                         <StackPanel Width="400" Spacing="8" IsEnabled="{Binding !IsResourcesBusy}">
@@ -54,11 +47,11 @@
                     </Flyout>
                 </Button.Flyout>
             </Button>
-            <TextBlock Grid.Column="3" Text="{Binding FileName}" Margin="16,0,0,0"
+            <TextBlock Grid.Column="2" Text="{Binding FileName}" Margin="16,0,0,0"
                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-            <Button Grid.Column="4" Content="Roundend" Click="OpenRoundEnd" IsVisible="{Binding HasRoundEnd}"
+            <Button Grid.Column="3" Content="Roundend" Click="OpenRoundEnd" IsVisible="{Binding HasRoundEnd}"
                     IsEnabled="{Binding CanOpenFile}" Margin="8,0,0,0" />
-            <Button Grid.Column="5" Content="{Binding ThemeButtonText}" Command="{Binding ToggleThemeCommand}"
+            <Button Grid.Column="4" Content="{Binding ThemeButtonText}" Command="{Binding ToggleThemeCommand}"
                     Width="34" Height="32" Padding="0" FontSize="20" HorizontalContentAlignment="Center"
                     ToolTip.Tip="Сменить тему" Margin="12,0,0,0" />
         </Grid>
@@ -224,13 +217,13 @@
                 </ListBox.ItemsPanel>
                 <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:LogEntryViewModel">
-                        <Grid RowDefinitions="30,Auto" Background="{Binding RowBackground}">
+                        <Grid RowDefinitions="Auto,Auto" Background="{Binding RowBackground}">
                             <Border Grid.RowSpan="2" Background="{Binding AlternateRowOverlay}" IsVisible="{Binding IsAlternate}"
                                     IsHitTestVisible="False" />
                             <Border Grid.RowSpan="2" Background="#24E6B800" IsVisible="{Binding IsFindMatch}" IsHitTestVisible="False" />
                             <Border Grid.RowSpan="2" BorderBrush="#D6A500" BorderThickness="2" IsVisible="{Binding IsCurrentFindMatch}"
                                     IsHitTestVisible="False" />
-                            <Grid ColumnDefinitions="110,120,*,Auto,Auto,Auto" Margin="8,0,2,0">
+                            <Grid MinHeight="30" ColumnDefinitions="110,120,*,Auto,Auto" Margin="8,0,2,0">
                                 <views:LogMessageTextBlock Parts="{Binding TimeParts}" AllowTextSelection="False" Focusable="False"
                                            HighlightText="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ActiveFindText}"
                                            VerticalAlignment="Center" Opacity="0.65" />
@@ -240,38 +233,35 @@
                                            Foreground="{Binding TypeColor}"
                                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                 <views:LogMessageTextBlock Grid.Column="2" Parts="{Binding MessageParts}" TextWrapping="NoWrap"
+                                           IsVisible="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).ShowRaw}"
                                            HighlightText="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ActiveFindText}"
                                            AllowTextSelection="False"
                                            IsTruncated="{Binding IsTextClipped, Mode=TwoWay}"
                                            BadgeSearchCommand="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SearchBadgeCommand}"
                                            Focusable="False"
                                            VerticalAlignment="Center" MaxLines="1" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{Binding RawBody}" TextWrapping="Wrap" Margin="0,4"
+                                       IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowRaw}" />
                                 <Button Grid.Column="3" Content="⌖" IsVisible="{Binding HasCoordinates}"
                                         Click="ShowLogOnMap" Margin="8,0,0,0" Padding="6,2" Height="24" MinHeight="0" VerticalAlignment="Center" />
-                                <Button Grid.Column="4" Name="ExpandDetailsButton" Content="{Binding ExpandLabel}"
+                                <Border Grid.Column="4" IsVisible="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).ShowRaw}" >
+                                <Button Name="ExpandDetailsButton" Content="{Binding ExpandLabel}"
                                               IsVisible="{Binding CanExpand}"
                                               Click="ToggleLogDetails"
                                               Margin="8,0,0,0" Padding="8,2" Height="24" MinHeight="0" VerticalAlignment="Center"
                                               ToolTip.Tip="Развернуть или свернуть запись" />
-                                <Button Grid.Column="5" Content="RAW" Margin="8,0,0,0" Padding="6,2" Height="24"
-                                        IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowRaw}"
-                                        MinHeight="0" VerticalAlignment="Center" ToolTip.Tip="Исходная строка лога">
-                                    <Button.Flyout>
-                                        <Flyout FlyoutPresenterClasses="rawLog">
-                                            <ScrollViewer MaxWidth="640" MaxHeight="320" HorizontalScrollBarVisibility="Disabled">
-                                                <SelectableTextBlock Text="{Binding RawMessage}" TextWrapping="Wrap" />
-                                            </ScrollViewer>
-                                        </Flyout>
-                                    </Button.Flyout>
-                                </Button>
+                                </Border>
+
                             </Grid>
-                            <Border Grid.Row="1" IsVisible="{Binding IsExpanded}" Padding="8"
+                            <Border Grid.Row="1" IsVisible="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).ShowRaw}" Padding="0">
+                            <Border IsVisible="{Binding IsExpanded}" Padding="8"
                                     BorderThickness="0,1,0,0" BorderBrush="{DynamicResource AppBorderBrush}">
                                 <ScrollViewer MaxHeight="300" HorizontalScrollBarVisibility="Disabled">
                                     <views:LogMessageTextBlock Parts="{Binding MessageParts}" TextWrapping="Wrap"
                                         HighlightText="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ActiveFindText}"
                                         BadgeSearchCommand="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SearchBadgeCommand}" />
                                 </ScrollViewer>
+                            </Border>
                             </Border>
                         </Grid>
                     </DataTemplate>

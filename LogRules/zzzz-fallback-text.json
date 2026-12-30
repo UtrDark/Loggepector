@@ -1,0 +1,11 @@
+{
+  "type": "*",
+  "match": "^(?<Message>[\\s\\S]*)$",
+  "extractTags": {
+    "Message": "@Message"
+  },
+  "tagKinds": {
+    "Message": "Text"
+  },
+  "formatString": "{Message}"
+}

@@ -1,0 +1,5 @@
+{
+  "type": "*",
+  "stage": "fallbackPointTarget",
+  "match": "\\bpoints at (?<name>.+?)[ \\t]*$"
+}

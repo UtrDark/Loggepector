@@ -1,0 +1,9 @@
+{
+  "type": "ADMINPRIVATE",
+  "stage": "ticketNumber",
+  "types": [
+    "ADMINPRIVATE",
+    "ADMIN PRIVATE"
+  ],
+  "match": "(?i)\\b(?:Ticket|Тикет)\\s*#\\d+\\b"
+}

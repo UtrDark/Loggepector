@@ -146,6 +146,7 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     private readonly ILogService _logService;
+    private readonly ILogSourceRouter _logSourceRouter;
     private readonly IRoundEndStyleService _roundEndStyle;
 
     public Task<string?> LoadRoundEndStyleAsync(CancellationToken cancellationToken) =>
@@ -319,7 +320,7 @@ public partial class MainWindowViewModel : ViewModelBase
     public string TimeLabel => $"От {TimeSpan.FromSeconds(FromSecond):c} до {TimeSpan.FromSeconds(ToSecond):c} · Всего {TimeSpan.FromSeconds(MaximumSecond):c}";
     public string CountLabel => $"Показано: {Logs.Count:N0} · Всего: {TotalCount:N0}";
 
-    public MainWindowViewModel(ILogService logService, IMapPreparationService mapPreparation, IMapViewService mapViewService, IThemeService themeService, IRoundEndStyleService roundEndStyle, IEmojiService emojiService, IUpdateService updateService)
+    public MainWindowViewModel(ILogService logService, ILogSourceRouter logSourceRouter, IMapPreparationService mapPreparation, IMapViewService mapViewService, IThemeService themeService, IRoundEndStyleService roundEndStyle, IEmojiService emojiService, IUpdateService updateService)
     {
         _updateService = updateService;
         _emojiService = emojiService;
@@ -327,6 +328,7 @@ public partial class MainWindowViewModel : ViewModelBase
         _themeService = themeService;
         IsDarkTheme = themeService.IsDark;
         _logService = logService;
+        _logSourceRouter = logSourceRouter;
         _mapPreparation = mapPreparation;
         _mapViewService = mapViewService;
     }
@@ -511,18 +513,17 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public bool HasRoundEnd => RoundEndHtml is not null;
 
+
     private CancellationTokenSource? _loadCancellation;
 
     [RelayCommand]
     private void CancelLoad() => _loadCancellation?.Cancel();
 
-    public async Task LoadAsync(string path, bool bigLog = false)
+    public async Task LoadAsync(string path)
     {
         using var cancellation = new CancellationTokenSource();
         _loadCancellation = cancellation;
         IsLoading = true;
-        ResetContext();
-        SelectedLogs.Clear();
         ErrorMessage = null;
         LoadProgress = 0;
         var progress = new Progress<int>(value =>
@@ -533,14 +534,17 @@ public partial class MainWindowViewModel : ViewModelBase
 
         try
         {
-            if (bigLog)
+            var kind = _logSourceRouter.Identify(path);
+            var confirm = ConfirmMapDownloadAsync ?? ((_, _) =>
+                throw new InvalidOperationException("Не подключено подтверждение загрузки архиватора."));
+            await _logSourceRouter.OpenAsync(path, confirm, cancellation.Token, progress);
+            if (kind == LogSourceKind.RoundEnd)
             {
-                var confirm = ConfirmMapDownloadAsync
-                    ?? throw new InvalidOperationException("Не подключено подтверждение загрузки архиватора.");
-                await _logService.LoadBigAsync(path, confirm, cancellation.Token, progress);
+                RoundEndHtml = _logService.RoundEndHtml;
+                return;
             }
-            else
-                await _logService.LoadAsync(path, cancellation.Token, progress);
+            ResetContext();
+            SelectedLogs.Clear();
             FileName = Path.GetFileName(path);
             TotalCount = _logService.Count;
             MapName = _logService.MapName;

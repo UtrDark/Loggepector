@@ -1,0 +1,20 @@
+{
+  "type": "AI",
+  "match": "^(?:\\[FAI\\]/)?(?<Ckey>[^/\\r\\n]+?)/\\((?<Actor>.*?)\\)(?: \\(mob_\\d+\\))?:? (?:\\(LOOC\\) )?(?:\\(spans:[^\\r\\n]*?\\) )?\"(?<Speech>[\\s\\S]*)\"[\\s\\S]*(?<AI>FORCED by AI Controller)[\\s\\S]*$",
+  "extractTags": {
+    "AI": "@AI",
+    "Actor": "@Actor",
+    "Speech": "@Speech"
+  },
+  "tagKinds": {
+    "AI": "AI",
+    "Actor": "CharacterName",
+    "Speech": "Text"
+  },
+  "formatString": "{AI} {Actor} \"{Speech}\"",
+  "tagValues": {
+    "AI": {
+      "FORCED by AI Controller": "AI"
+    }
+  }
+}

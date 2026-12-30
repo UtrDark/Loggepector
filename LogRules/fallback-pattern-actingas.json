@@ -1,0 +1,5 @@
+{
+  "type": "*",
+  "stage": "fallbackActingAs",
+  "match": "(?:(?<![\\w:])(?<key>[A-Za-z0-9_@-]+)\\s+)?\\(as (?<name>.*?) at -?\\d+\\s*,\\s*-?\\d+\\s*,\\s*-?\\d+\\)"
+}

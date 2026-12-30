@@ -9,7 +9,7 @@ using Loggepector.Utils;
 
 namespace Loggepector.ViewModels;
 
-public partial class LogEntryViewModel(ILogEntry entry, DateTime roundStart, bool relative = true, bool showArea = false) : ViewModelBase
+public partial class LogEntryViewModel(ILogEntry entry, DateTime roundStart, bool relative = true, bool showArea = false, IReadOnlyList<LogMessagePart>? parts = null) : ViewModelBase
 {
     public ILogEntry Entry { get; } = entry;
 
@@ -32,10 +32,11 @@ public partial class LogEntryViewModel(ILogEntry entry, DateTime roundStart, boo
     public string Message { get; } = entry.GetLogMessage();
 
     public string RawMessage => Entry.GetRawMessage();
+    public string RawBody => Entry is LogEntry log ? log.GetRawBody() : RawMessage;
 
     private IReadOnlyList<LogMessagePart>? _messageParts;
-    public IReadOnlyList<LogMessagePart> MessageParts => _messageParts ??= Entry is LogEntry log
-        ? log.GetMessageParts(ShowArea) : LogMessageHighlights.Create(Entry, Message, ShowArea);
+    public IReadOnlyList<LogMessagePart> MessageParts => parts ?? (_messageParts ??= Entry is LogEntry log
+        ? log.GetMessageParts(ShowArea) : LogMessageHighlights.Create(Entry, Message, ShowArea));
 
     public string FindText => Entry is LogEntry log ? log.GetFindText(ShowArea) : string.Concat(MessageParts.Select(part => part.Text));
 

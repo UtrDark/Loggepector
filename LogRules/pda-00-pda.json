@@ -1,0 +1,20 @@
+{
+  "type": "PDA",
+  "match": "^(?<Ckey>[^/\\r\\n]+?)/\\((?<Actor>.*?)\\) \\(mob_\\d+\\)\\s*\\(\\s*PDA: .*? to (?<Recipient>.*?)\\) \"(?<Speech>[\\s\\S]*)\"(?: \\((?<Area>[^()\\r\\n]+?)\\s*\\(-?\\d+,\\s*-?\\d+,\\s*-?\\d+\\)\\))?$",
+  "extractTags": {
+    "Ckey": "@Ckey",
+    "Actor": "@Actor",
+    "Recipient": "@Recipient",
+    "Speech": "@Speech",
+    "Area": "@Area"
+  },
+  "tagKinds": {
+    "Ckey": "CKey",
+    "Actor": "CharacterName",
+    "Recipient": "CharacterName",
+    "Speech": "Text",
+    "Area": "Area"
+  },
+  "formatString": "{Actor} {Ckey} → {Recipient} \"{Speech}\" {Area}",
+  "extractCoord": "\\([^()\\r\\n]+?\\(\\s*(?<x>-?\\d+)\\s*,\\s*(?<y>-?\\d+)\\s*,\\s*(?<z>-?\\d+)\\s*\\)\\s*\\)"
+}

@@ -127,15 +127,6 @@ public sealed class BigLogParser : IBigLogParser
             completedBytes += stream.Length;
         }
         var sorted = entries.OrderBy(entry => entry.Timestamp).ThenBy(entry => entry.LineNumber).ToArray();
-        var merged = new List<ILogEntry>(sorted.Length);
-        foreach (var entry in sorted)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            if (merged.Count > 0 && MergeRadio.Merge(merged[^1], entry) is { } radio)
-                merged[^1] = radio;
-            else
-                merged.Add(entry);
-        }
         string? mapName = null;
         foreach (var path in files.Where(path => Path.GetFileName(path).Equals("dd.log", StringComparison.OrdinalIgnoreCase)))
         {
@@ -157,7 +148,7 @@ public sealed class BigLogParser : IBigLogParser
             roundEndHtml = html;
         }
         progress?.Report(90);
-        return new BigLogData(merged, mapName, keys.ToArray(), roundEndHtml);
+        return new BigLogData(sorted, mapName, keys.ToArray(), roundEndHtml);
     }
 
     private static void CollectFiles(string directory, List<string> files, CancellationToken cancellationToken)

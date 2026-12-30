@@ -19,7 +19,10 @@ public enum LogMessagePartKind
     DamageType,
     Area,
     Ticket,
-    Emoji
+    Class,
+    Emoji,
+    Pressure,
+    Temperature
 }
 
 public sealed record LogMessagePart(string Text, LogMessagePartKind Kind, string? Channel = null, bool IsExcluded = false);

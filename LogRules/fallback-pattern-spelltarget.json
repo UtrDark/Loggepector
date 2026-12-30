@@ -1,0 +1,5 @@
+{
+  "type": "*",
+  "stage": "fallbackSpellTarget",
+  "match": "\\bcast the spell .+? on / at (?<name>.+?)\\.[ \\t]*$"
+}

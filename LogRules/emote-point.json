@@ -1,0 +1,22 @@
+{
+  "type": "EMOTE",
+  "match": "^(?:(?<Ckey>\\*no key\\*|[^\\s/()]+)/\\((?<Actor>[^)\\r\\n]+)\\)|(?<Actor>[^()\\r\\n]+?))(?: \\(mob_\\d+\\))? (?<Action>points at) (?<Target>[^()\\r\\n]+?)(?: \\((?<Area>[^()\\r\\n]+?)\\s*\\(\\s*-?\\d+\\s*,\\s*-?\\d+\\s*,\\s*-?\\d+\\s*\\)\\))?$",
+  "formatString": "{Ckey} {Actor} {Action} {Target} {Area}",
+  "tagKinds": {
+    "Ckey": "CKey",
+    "Actor": "CharacterName",
+    "Action": "Action",
+    "Target": "CharacterName",
+    "Area": "Area"
+  },
+  "extractTags": {
+    "Ckey": "@Ckey",
+    "Actor": "@Actor",
+    "Action": "@Action",
+    "Target": "@Target",
+    "Area": "@Area"
+  },
+  "knownCharacterTags": [
+    "Target"
+  ]
+}

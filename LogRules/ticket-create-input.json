@@ -1,0 +1,5 @@
+{
+  "type": "MISC",
+  "stage": "ticketCreate",
+  "match": "(?m)^[ \\t]*(?:-[ \\t]*)?Action: create_ticket[ \\t]+(?<json>\\{[^\\r\\n]*\\})[ \\t\\r]*$"
+}

@@ -1,0 +1,5 @@
+{
+  "type": "*",
+  "stage": "fallbackActor",
+  "match": "(?<key>\\*no key\\*|[^\\s/()]+)/\\((?<name>[^)\\r\\n]+)\\)"
+}

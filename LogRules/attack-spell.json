@@ -1,0 +1,24 @@
+{
+  "type": "ATTACK",
+  "match": "^(?:(?<Ckey>\\*no key\\*|[^\\s/()]+)/\\((?<Actor>[^)\\r\\n]+)\\)|(?<Actor>[^()\\r\\n]+?))(?: \\(mob_\\d+\\))? (?<Action>cast the spell) (?<Spell>[^()\\r\\n]+?) on / at (?<Target>[^()\\r\\n]+?)\\.(?: \\((?<Area>[^()\\r\\n]+?)\\s*\\(\\s*-?\\d+\\s*,\\s*-?\\d+\\s*,\\s*-?\\d+\\s*\\)\\))?$",
+  "formatString": "{Ckey} {Actor} {Action} {Spell} on / at {Target}. {Area}",
+  "tagKinds": {
+    "Ckey": "CKey",
+    "Actor": "CharacterName",
+    "Action": "Action",
+    "Spell": "Item",
+    "Target": "CharacterName",
+    "Area": "Area"
+  },
+  "extractTags": {
+    "Ckey": "@Ckey",
+    "Actor": "@Actor",
+    "Action": "@Action",
+    "Spell": "@Spell",
+    "Target": "@Target",
+    "Area": "@Area"
+  },
+  "knownCharacterTags": [
+    "Target"
+  ]
+}

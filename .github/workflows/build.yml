@@ -93,6 +93,24 @@ jobs:
           dotnet publish Loggepector.csproj -c Release -r ${{ matrix.rid }} --self-contained true -p:PublishProfile=${{ matrix.profile }} -o "artifacts/${{ matrix.rid }}/${{ matrix.mode }}"
           if ($LASTEXITCODE -ne 0) { throw "Publish failed." }
 
+      - name: Verify published log rules
+        shell: pwsh
+        run: |
+          $source = (Get-Item -LiteralPath "LogRules").FullName
+          $published = "artifacts/${{ matrix.rid }}/${{ matrix.mode }}/LogRules"
+          $rules = @(Get-ChildItem -LiteralPath $source -Filter "*.json" -File -Recurse)
+          if ($rules.Count -eq 0) { throw "No JSON log rules found." }
+          foreach ($rule in $rules) {
+            $relative = [System.IO.Path]::GetRelativePath($source, $rule.FullName)
+            $target = Join-Path $published $relative
+            if (-not (Test-Path -LiteralPath $target -PathType Leaf)) {
+              throw "Missing published log rule: $relative"
+            }
+            if ((Get-FileHash -LiteralPath $rule.FullName).Hash -ne (Get-FileHash -LiteralPath $target).Hash) {
+              throw "Published log rule differs from source: $relative"
+            }
+          }
+
       - name: Write build metadata
         shell: pwsh
         env:

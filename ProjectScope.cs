@@ -16,10 +16,15 @@ public static class ProjectScope
         builder.Register(_ => new PlayerJoinService()).As<IPlayerJoinService>().SingleInstance();
         builder.Register(_ => new BigLogParser()).As<IBigLogParser>().SingleInstance();
         builder.Register(scope => new BigLogService(scope.Resolve<IBigLogParser>())).As<IBigLogService>().SingleInstance();
-        builder.Register(scope => new LogService(scope.Resolve<IPlayerJoinService>(), scope.Resolve<IBigLogService>())).As<ILogService>().SingleInstance();
+        builder.Register(scope => new LogService(scope.Resolve<IPlayerJoinService>())).As<ILogService>().SingleInstance();
+        builder.Register(scope => new StandardLogLoader(scope.Resolve<ILogService>())).As<IStandardLogLoader>();
+        builder.Register(scope => new RoundEndLoader(scope.Resolve<ILogService>())).As<IRoundEndLoader>();
+        builder.Register(scope => new BigLogLoader(scope.Resolve<ILogService>(), scope.Resolve<IBigLogService>())).As<IBigLogLoader>();
+        builder.Register(scope => new LogSourceRouter(scope.Resolve<IStandardLogLoader>(),
+            scope.Resolve<IBigLogLoader>(), scope.Resolve<IRoundEndLoader>())).As<ILogSourceRouter>();
         builder.Register(_ => new MapPreparationService()).As<IMapPreparationService>().SingleInstance();
         builder.Register(_ => new MapViewService()).As<IMapViewService>().SingleInstance();
-        builder.Register(scope => new MainWindowViewModel(scope.Resolve<ILogService>(),
+        builder.Register(scope => new MainWindowViewModel(scope.Resolve<ILogService>(), scope.Resolve<ILogSourceRouter>(),
             scope.Resolve<IMapPreparationService>(), scope.Resolve<IMapViewService>(), scope.Resolve<IThemeService>(), scope.Resolve<IRoundEndStyleService>(), scope.Resolve<IEmojiService>(), scope.Resolve<IUpdateService>())).SingleInstance();
         return builder.Build();
     }

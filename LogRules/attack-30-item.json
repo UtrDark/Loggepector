@@ -1,0 +1,22 @@
+{
+  "type": "ATTACK",
+  "match": "^(?:(?<Ckey>[^/\\r\\n]+?)/\\((?<Actor>[^)\\r\\n]+)\\)|(?<Actor>[^(\\r\\n]+?))(?: \\(mob_\\d+\\))? has (?<Action>eaten|thrown) (?:the )?(?<Item>[^()\\r\\n]+?)(?<Details>, (?:destroying|swallowing)[^()\\r\\n]*)?(?: \\((?<Area>[^()\\r\\n]+?)\\s*\\(-?\\d+,\\s*-?\\d+,\\s*-?\\d+\\)\\))?$",
+  "extractTags": {
+    "Ckey": "@Ckey",
+    "Actor": "@Actor",
+    "Action": "@Action",
+    "Item": "@Item",
+    "Details": "@Details",
+    "Area": "@Area"
+  },
+  "tagKinds": {
+    "Ckey": "CKey",
+    "Actor": "CharacterName",
+    "Action": "Action",
+    "Item": "Item",
+    "Details": "Text",
+    "Area": "Area"
+  },
+  "formatString": "{Ckey} {Actor} {Action} {Item}{Details} {Area}",
+  "extractCoord": "\\([^()\\r\\n]+?\\(\\s*(?<x>-?\\d+)\\s*,\\s*(?<y>-?\\d+)\\s*,\\s*(?<z>-?\\d+)\\s*\\)\\s*\\)"
+}

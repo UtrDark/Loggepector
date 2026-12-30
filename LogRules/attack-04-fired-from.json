@@ -1,0 +1,45 @@
+{
+  "type": "ATTACK",
+  "match": "^(?:(?:(?<Ckey>[^/\\r\\n]+?)/\\((?<Actor>(?:[^()\\r\\n]|\\([^()\\r\\n]*\\))+)\\)|(?<Actor>[^(\\r\\n]+?))(?: \\(mob_\\d+\\))?|(?<Actor>\\[[^\\]\\r\\n]+\\]) \\(\\)) (?<Action>fired at) (?:(?<TargetKey>[^/\\r\\n]+?)/\\((?<Target>(?:[^()\\r\\n]|\\([^()\\r\\n]*\\))+)\\)|(?<Target>\\[[^\\]\\r\\n]+\\]|[^(\\r\\n]+?))(?: \\(mob_\\d+\\))? with (?:the )?(?<Item>[^()\\r\\n]+?) from (?<Origin>[^()\\r\\n]+?)(?: \\((?:COMBAT MODE: (?:(?<Help>0)|(?<Harm>1))|DAMTYPE: (?<Damage>[^)]+)|NEW(?<HP>HP: [^)]+))\\))*(?:[ \\t]+\\((?<Area>[^()\\r\\n]+?)\\s*\\((?<x>-?\\d+)\\s*,\\s*(?<y>-?\\d+)\\s*,\\s*(?<z>-?\\d+)\\)\\))?$",
+  "extractTags": {
+    "Ckey": "@Ckey",
+    "Actor": "@Actor",
+    "Action": "@Action",
+    "TargetKey": "@TargetKey",
+    "Target": "@Target",
+    "Item": "@Item",
+    "Help": "@Help",
+    "Harm": "@Harm",
+    "Damage": "@Damage",
+    "HP": "@HP",
+    "Area": "@Area",
+    "Origin": "@Origin"
+  },
+  "tagKinds": {
+    "Ckey": "CKey",
+    "Actor": "CharacterName",
+    "Action": "Action",
+    "TargetKey": "CKey",
+    "Target": "CharacterName",
+    "Item": "Item",
+    "Help": "Help",
+    "Harm": "Harm",
+    "Damage": "DamageType",
+    "HP": "Health",
+    "Area": "Area",
+    "Origin": "Area"
+  },
+  "formatString": "{Ckey} {Actor} {Action} {TargetKey} {Target} by {Item} {Help} {Harm} {Damage} {HP} {Origin} {Area}",
+  "extractCoord": "\\((?<x>-?\\d+)\\s*,\\s*(?<y>-?\\d+)\\s*,\\s*(?<z>-?\\d+)\\)",
+  "tagValues": {
+    "Help": {
+      "0": "help"
+    },
+    "Harm": {
+      "1": "harm"
+    },
+    "Action": {
+      "fired at": "shot"
+    }
+  }
+}

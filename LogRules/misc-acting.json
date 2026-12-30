@@ -1,0 +1,16 @@
+{
+  "type": "MISC",
+  "match": "^(?<Ckey>[^\\s]+) \\(as (?<Actor>.*?) at (?<x>-?\\d+),\\s*(?<y>-?\\d+),\\s*(?<z>-?\\d+)\\)(?<Message>[\\s\\S]*)$",
+  "extractTags": {
+    "Ckey": "@Ckey",
+    "Actor": "@Actor",
+    "Message": "@Message"
+  },
+  "tagKinds": {
+    "Ckey": "CKey",
+    "Actor": "CharacterName",
+    "Message": "Text"
+  },
+  "formatString": "{Ckey} {Actor}{Message}",
+  "extractCoord": " at (?<x>-?\\d+),\\s*(?<y>-?\\d+),\\s*(?<z>-?\\d+)\\)"
+}

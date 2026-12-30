@@ -1,0 +1,24 @@
+{
+  "type": "ATTACK",
+  "match": "^(?:(?<Ckey>[^/\\r\\n]+?)/\\((?<Actor>[^)\\r\\n]+)\\)|(?<Actor>[^(\\r\\n]+?))(?: \\(mob_\\d+\\))? (?<Action>attacked|shot|injected|attempted to inject|fired at) (?:(?<TargetKey>[^/\\r\\n]+?)/\\((?<Target>[^)\\r\\n]+)\\)|(?<Target>[^(\\r\\n]+?))(?: \\(mob_\\d+\\))? with (?<Item>[^()\\r\\n]+?)(?: \\((?<Area>[^()\\r\\n]+?)\\s*\\(-?\\d+,\\s*-?\\d+,\\s*-?\\d+\\)\\))?$",
+  "extractTags": {
+    "Ckey": "@Ckey",
+    "Actor": "@Actor",
+    "Action": "@Action",
+    "TargetKey": "@TargetKey",
+    "Target": "@Target",
+    "Item": "@Item",
+    "Area": "@Area"
+  },
+  "tagKinds": {
+    "Ckey": "CKey",
+    "Actor": "CharacterName",
+    "Action": "Action",
+    "TargetKey": "CKey",
+    "Target": "CharacterName",
+    "Item": "Item",
+    "Area": "Area"
+  },
+  "formatString": "{Ckey} {Actor} {Action} {TargetKey} {Target} by {Item} {Area}",
+  "extractCoord": "\\([^()\\r\\n]+?\\(\\s*(?<x>-?\\d+)\\s*,\\s*(?<y>-?\\d+)\\s*,\\s*(?<z>-?\\d+)\\s*\\)\\s*\\)"
+}

@@ -1,3 +1,4 @@
+using Loggepector.Utils;
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -202,6 +203,17 @@ public partial class MainWindow : Window
             var clipboard = Clipboard ?? throw new InvalidOperationException("Буфер обмена недоступен.");
             var selected = LogsList.SelectedItems!.Cast<LogEntryViewModel>()
                 .OrderBy(log => log.Entry.Timestamp).ThenBy(log => log.Entry.LineNumber).ToArray();
+            if (viewModel.ShowRaw)
+            {
+                var keys = viewModel.Sanitize ? LogMessageSanitizer.CreateKeyPattern(selected.Select(log => log.Entry)) : null;
+                var raw = selected.Select(log => viewModel.Sanitize
+                    ? LogMessageSanitizer.Clear(LogMessageSanitizer.Clear(log.RawMessage, (log.Entry as LogEntry)?.SensitiveKeys), keys)
+                    : log.RawMessage);
+                await clipboard.SetTextAsync(string.Join(Environment.NewLine, raw));
+                await clipboard.FlushAsync();
+                _ = viewModel.ShowCopyNoticeAsync();
+                return;
+            }
             using var bitmap = LogImageRenderer.Render(selected, ActualThemeVariant == ThemeVariant.Dark, viewModel.Sanitize);
             using var stream = new MemoryStream();
             bitmap.Save(stream);
@@ -216,7 +228,7 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
-            viewModel.ErrorMessage = $"Не удалось скопировать PNG: {exception.Message}";
+            viewModel.ErrorMessage = $"Не удалось скопировать записи: {exception.Message}";
         }
         finally
         {
@@ -366,77 +378,36 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void OpenBigLogFolder(object? sender, RoutedEventArgs e)
+    private async void OpenLogFile(object? sender, RoutedEventArgs e) => await PickLogSourceAsync(false);
+
+    private async void OpenLogFolder(object? sender, RoutedEventArgs e) => await PickLogSourceAsync(true);
+
+    private async Task PickLogSourceAsync(bool pickFolder)
     {
-        BigLogButton.Flyout?.Hide();
         var model = (MainWindowViewModel)DataContext!;
         try
         {
-            var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
-            {
-                Title = "Выберите папку раунда", AllowMultiple = false
-            });
-            if (folders.Count == 0)
-                return;
-            using var folder = folders[0];
-            var path = folder.TryGetLocalPath() ?? throw new NotSupportedException("Выберите локальную папку.");
-            await model.LoadAsync(path, bigLog: true);
-        }
-        catch (Exception exception)
-        {
-            model.ErrorMessage = exception.Message;
-        }
-    }
-
-    private async void OpenBigLogArchive(object? sender, RoutedEventArgs e)
-    {
-        BigLogButton.Flyout?.Hide();
-        var model = (MainWindowViewModel)DataContext!;
-        try
-        {
-            var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
-            {
-                Title = "Выберите архив раунда", AllowMultiple = false,
-                FileTypeFilter = new[] { new FilePickerFileType("Архив 7-Zip") { Patterns = new[] { "*.7z" } } }
-            });
-            if (files.Count == 0)
-                return;
-            using var file = files[0];
-            var path = file.TryGetLocalPath() ?? throw new NotSupportedException("Выберите локальный архив.");
-            await model.LoadAsync(path, bigLog: true);
-        }
-        catch (Exception exception)
-        {
-            model.ErrorMessage = exception.Message;
-        }
-    }
-
-    private async void OpenLogFile(object? sender, RoutedEventArgs e)
-    {
-        var viewModel = (MainWindowViewModel)DataContext!;
-        try
-        {
-            var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
-            {
-                Title = "Выберите файл логов",
-                AllowMultiple = false,
-                FileTypeFilter = new[]
+            using IStorageItem? item = pickFolder
+                ? (await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
                 {
-                    new FilePickerFileType("Файлы логов") { Patterns = new[] { "*.log" } }
-                }
-            });
+                    Title = "Выберите папку раунда"
+                })).FirstOrDefault()
+                : (await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+                {
+                    Title = "Выберите файл",
+                    FileTypeFilter = [new FilePickerFileType("лог (.log,.7z,.html)")
+                    {
+                        Patterns = ["*.log", "*.7z", "round_end.html"]
+                    }]
+                })).FirstOrDefault();
 
-            if (files.Count == 0)
-                return;
-
-            using var file = files[0];
-            var path = file.TryGetLocalPath()
-                ?? throw new NotSupportedException("Выберите локальный файл логов.");
-            await viewModel.LoadAsync(path);
+            if (item is null) return;
+            var path = item.TryGetLocalPath() ?? throw new NotSupportedException("Выберите локальный файл или папку.");
+            await model.LoadAsync(path);
         }
         catch (Exception exception)
         {
-            viewModel.ErrorMessage = exception.Message;
+            model.ErrorMessage = exception.Message;
         }
     }
 }

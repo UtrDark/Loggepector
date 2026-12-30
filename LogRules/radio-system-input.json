@@ -1,0 +1,5 @@
+{
+  "type": "RADIO",
+  "stage": "radio",
+  "match": "(?s)^(?<speaker>.+?) \\[(?<channel>\\d{3}\\.\\d)\\](?<message>.*)$"
+}

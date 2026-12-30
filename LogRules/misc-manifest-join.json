@@ -1,0 +1,15 @@
+{
+  "type": "MISC",
+  "match": "^(?<Ckey>[A-Za-z0-9_@-]+)\\s*\\\\\\s*(?<Actor>[^\\\\\\r\\n]+?)\\s*\\\\(?<Details>[^\\r\\n]*)$",
+  "formatString": "{Ckey} \\ {Actor} \\{Details}",
+  "tagKinds": {
+    "Ckey": "CKey",
+    "Actor": "CharacterName",
+    "Details": "Text"
+  },
+  "extractTags": {
+    "Ckey": "@Ckey",
+    "Actor": "@Actor",
+    "Details": "@Details"
+  }
+}

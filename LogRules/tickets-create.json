@@ -1,0 +1,22 @@
+{
+  "type": "TICKETS",
+  "match": "^(?<Ticket>Ticket #[0-9]+): (?<Ckey>[^\\s]+) (?<Actor>.+?) (?<Action>created) \\((?<Category>[^)]+)\\): (?<Message>[\\s\\S]*)$",
+  "extractTags": {
+    "Ticket": "@Ticket",
+    "Ckey": "@Ckey",
+    "Actor": "@Actor",
+    "Action": "@Action",
+    "Category": "@Category",
+    "Message": "@Message"
+  },
+  "tagKinds": {
+    "Ticket": "Ticket",
+    "Ckey": "CKey",
+    "Actor": "CharacterName",
+    "Action": "Action",
+    "Message": "Text",
+    "Category": "Item"
+  },
+  "formatString": "{Ticket} {Ckey} {Actor} {Action} {Category}: {Message}",
+  "fastMatch": "Ticket #"
+}

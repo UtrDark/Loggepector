@@ -8,15 +8,15 @@ namespace Loggepector.Utils;
 
 internal static class LogMessageHighlights
 {
-    private static readonly Regex Actor = new(@"(?<key>\*no key\*|[^\s/()]+)/\((?<name>[^)\r\n]+)\)", RegexOptions.Compiled);
-    private static readonly Regex Join = new(@"MISC:\s*(?<key>[^\s\\]+)\s*\\\s*(?<name>[^\\\r\n]+)\s*\\", RegexOptions.Compiled);
-    private static readonly Regex Recipient = new("""\(\s*PDA: .*? to (?<name>.*?)\) """, RegexOptions.Compiled);
-    private static readonly Regex Area = new(@"\((?<area>[^()]+?)\(\s*-?\d+\s*,\s*-?\d+\s*,\s*-?\d+\s*\)\s*\)", RegexOptions.Compiled);
-    private static readonly Regex Mob = new(@"\s*\(mob_\d+\)", RegexOptions.Compiled);
-    private static readonly Regex NoKey = new(@"(?:\(\s*\*no key\*\s*\)|\*no key\*)[ \t]*", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-    private static readonly Regex ActingAs = new(@"(?:(?<![\w:])(?<key>[A-Za-z0-9_@-]+)\s+)?\(as (?<name>.*?) at -?\d+\s*,\s*-?\d+\s*,\s*-?\d+\)", RegexOptions.Compiled);
-    private static readonly Regex SpellTarget = new(@"\bcast the spell .+? on / at (?<name>.+?)\.[ \t]*$", RegexOptions.Compiled);
-    private static readonly Regex PointTarget = new(@"\bpoints at (?<name>.+?)[ \t]*$", RegexOptions.Compiled);
+    private static Regex Actor => LogFormatRules.Current.GetPattern("fallbackActor");
+    private static Regex Join => LogFormatRules.Current.GetPattern("fallbackJoin");
+    private static Regex Recipient => LogFormatRules.Current.GetPattern("fallbackRecipient");
+    private static Regex Area => LogFormatRules.Current.GetPattern("fallbackArea");
+    private static Regex Mob => LogFormatRules.Current.GetPattern("fallbackMob");
+    private static Regex NoKey => LogFormatRules.Current.GetPattern("fallbackNoKey");
+    private static Regex ActingAs => LogFormatRules.Current.GetPattern("fallbackActingAs");
+    private static Regex SpellTarget => LogFormatRules.Current.GetPattern("fallbackSpellTarget");
+    private static Regex PointTarget => LogFormatRules.Current.GetPattern("fallbackPointTarget");
 
     internal static IReadOnlySet<string> GetCharacterNames(IEnumerable<ILogEntry> entries)
     {
@@ -59,12 +59,6 @@ internal static class LogMessageHighlights
             foreach (var location in locations)
                 identities[AreaName(location)] = LogMessagePartKind.Area;
         var parts = new List<LogMessagePart>();
-        if (entry is ForcedSayLogEntry && message.StartsWith("[FAI]/", StringComparison.Ordinal))
-        {
-            parts.Add(new LogMessagePart("AI", LogMessagePartKind.AI));
-            parts.Add(new LogMessagePart(" ", LogMessagePartKind.Text));
-            message = message[6..];
-        }
         var actors = raw.Contains("/(", StringComparison.Ordinal) ? Actor.Matches(raw).Cast<Match>() : Enumerable.Empty<Match>();
         var joins = raw.Contains('\\') ? Join.Matches(raw).Cast<Match>() : Enumerable.Empty<Match>();
         foreach (var match in actors.Concat(joins))
@@ -91,13 +85,6 @@ internal static class LogMessageHighlights
         }
         if (recipient.Success && recipient.Groups["name"].Value.Length > 0)
             identities[recipient.Groups["name"].Value] = LogMessagePartKind.CharacterName;
-        if (entry is AdminPrivateLogEntry ticket)
-            foreach (var highlight in ticket.Highlights)
-                identities[highlight.Key] = highlight.Value;
-        if (entry is AttackLogEntry attack)
-            foreach (var highlight in attack.Highlights)
-                if (highlight.Key.Length > 0 && (highlight.Value != LogMessagePartKind.Area || showArea))
-                    identities[highlight.Key] = highlight.Value;
         if (entry is ExplosionLogEntry explosion)
             foreach (var highlight in explosion.Highlights)
                 identities[highlight.Key] = highlight.Value;
@@ -159,6 +146,11 @@ internal static class LogMessageHighlights
                 parts.Add(new LogMessagePart(area.Groups["area"].Value.Trim(), LogMessagePartKind.Area));
             }
         }
+        return ExpandEmoji(parts);
+    }
+
+    internal static IReadOnlyList<LogMessagePart> ExpandEmoji(IEnumerable<LogMessagePart> parts)
+    {
         var result = new List<LogMessagePart>();
         foreach (var part in parts)
         {
@@ -168,20 +160,21 @@ internal static class LogMessageHighlights
                 continue;
             }
             var offset = 0;
-            foreach (Match emoji in EmojiMarkup.Token.Matches(part.Text))
+            var text = EmojiMarkup.Replace(part.Text);
+            foreach (Match emoji in EmojiMarkup.Token.Matches(text))
             {
                 if (emoji.Index > offset)
-                    result.Add(new LogMessagePart(part.Text[offset..emoji.Index], LogMessagePartKind.Text));
+                    result.Add(new LogMessagePart(text[offset..emoji.Index], LogMessagePartKind.Text));
                 result.Add(new LogMessagePart(emoji.Value, LogMessagePartKind.Emoji, emoji.Groups["name"].Value));
                 offset = emoji.Index + emoji.Length;
             }
-            if (offset < part.Text.Length)
-                result.Add(new LogMessagePart(part.Text[offset..], LogMessagePartKind.Text));
+            if (offset < text.Length)
+                result.Add(new LogMessagePart(text[offset..], LogMessagePartKind.Text));
         }
         return result;
     }
 
-    private static IReadOnlyList<LogMessagePart> AddChannel(List<LogMessagePart> parts, string? channel)
+    internal static IReadOnlyList<LogMessagePart> AddChannel(List<LogMessagePart> parts, string? channel)
     {
         if (channel is null)
             return parts;

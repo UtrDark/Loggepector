@@ -1,0 +1,16 @@
+{
+  "type": "SAY",
+  "resultType": "ANOUNCE",
+  "match": "(?is)^(?<Ckey>.+?)/\\((?<Actor>.*?)\\)(?: \\(mob_\\d+\\))? (?<Message>\\((?:station announcement from\\b|priority announcement\\b).*)$",
+  "extractTags": {
+    "Ckey": "@Ckey",
+    "Actor": "@Actor",
+    "Message": "@Message"
+  },
+  "tagKinds": {
+    "Ckey": "CKey",
+    "Actor": "CharacterName",
+    "Message": "Text"
+  },
+  "formatString": "{Actor} {Ckey} {Message}"
+}

@@ -1,0 +1,5 @@
+{
+  "type": "*",
+  "stage": "fallbackNoKey",
+  "match": "(?i)(?:\\(\\s*\\*no key\\*\\s*\\)|\\*no key\\*)[ \\t]*"
+}

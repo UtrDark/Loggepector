@@ -1,0 +1,16 @@
+{
+  "type": "ADMINPRIVATE",
+  "match": "^(?<Message>[\\s\\S]*)$",
+  "extractTags": {
+    "Message": "@Message"
+  },
+  "tagKinds": {
+    "Message": "Text"
+  },
+  "html": true,
+  "htmlTags": {
+    "(?is)<a\\b[^>]*\\bhref\\s*=\\s*[\"']byond://\\?[^\"']*\\bpriv_msg=[^\"']*[\"'][^>]*>(?<value>.*?)</a\\s*>": "CKey",
+    "(?i)\\b(?:Ticket|Тикет)\\s*#\\d+\\b": "Ticket"
+  },
+  "formatString": "{Message}"
+}

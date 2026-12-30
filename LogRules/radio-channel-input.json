@@ -1,0 +1,13 @@
+{
+  "type": "SAY",
+  "stage": "radio",
+  "types": [
+    "SAY",
+    "RADIO",
+    "MISC"
+  ],
+  "match": "(?s)^(?<speaker>.+? \\(mob_\\d+\\)) \\[(?<channel>[^\\]\\r\\n]+)\\](?<message>.*)$",
+  "resultTypes": {
+    "MISC": "RADIO"
+  }
+}

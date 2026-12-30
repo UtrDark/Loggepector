@@ -1,0 +1,5 @@
+{
+  "type": "*",
+  "stage": "fallbackMob",
+  "match": "\\s*\\(mob_\\d+\\)"
+}

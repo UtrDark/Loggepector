@@ -25,9 +25,17 @@ public record LogEntry(DateTime Timestamp, string Type, string Message, int Line
     private string? _findText;
     private string? _findTextWithArea;
 
+    public string? FormatRuleId { get; init; }
+    internal LogFormatRules? FormatRules { get; init; }
+    internal IReadOnlyDictionary<string, LogMessagePart>? FormatTags { get; init; }
+
+    private IReadOnlyList<LogMessagePart> BuildParts(bool showArea) =>
+        FormatRuleId is { } id ? FormatRules!.Render(id, FormatTags!, showArea, Channel)
+            : LogMessageHighlights.Create(this, GetLogMessage(), showArea);
+
     internal IReadOnlyList<LogMessagePart> GetMessageParts(bool showArea) => showArea
-        ? _partsWithArea ??= LogMessageHighlights.Create(this, GetLogMessage(), true)
-        : _parts ??= LogMessageHighlights.Create(this, GetLogMessage());
+        ? _partsWithArea ??= BuildParts(true)
+        : _parts ??= BuildParts(false);
 
     internal string GetFindText(bool showArea) => showArea
         ? _findTextWithArea ??= string.Concat(GetMessageParts(true).Select(part => part.Text))
@@ -36,10 +44,13 @@ public record LogEntry(DateTime Timestamp, string Type, string Message, int Line
     internal IReadOnlyList<LogMessagePart> GetSearchBadges() => _searchBadges ??=
         GetMessageParts(true)
             .Where(part => part.Kind != LogMessagePartKind.Text).ToArray();
+    internal (int X, int Y, int Z)? RuleCoordinates { get; init; }
     private string? _coordinatesSource;
     private (int X, int Y, int Z)? _coordinates;
 
     public string RawMessage { get; init; } = Message;
+    internal int RawBodyOffset { get; init; }
+    internal string GetRawBody() => RawMessage[RawBodyOffset..];
 
     internal Regex? SensitiveKeys { get; init; }
     internal IReadOnlySet<string>? CharacterNames { get; init; }
@@ -48,6 +59,7 @@ public record LogEntry(DateTime Timestamp, string Type, string Message, int Line
 
     public (int X, int Y, int Z)? GetCoordinates()
     {
+        if (FormatRules is not null) return RuleCoordinates;
         var rawMessage = GetRawMessage();
         if (ReferenceEquals(_coordinatesSource, rawMessage))
             return _coordinates;
@@ -70,7 +82,7 @@ public record LogEntry(DateTime Timestamp, string Type, string Message, int Line
         LogMessageSanitizer.Clear(GetFormattedMessage(), SensitiveKeys ?? LogMessageSanitizer.CreateKeyPattern(new[] { this })),
         "$0\n");
 
-    private string GetFormattedMessage() => _formattedMessage ??= FormatMessage();
+    private string GetFormattedMessage() => _formattedMessage ??= FormatRuleId is null ? FormatMessage() : GetFindText(false);
 
     protected virtual string FormatMessage() => Message;
 }

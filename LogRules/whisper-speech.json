@@ -1,0 +1,18 @@
+{
+  "type": "WHISPER",
+  "match": "^(?<Ckey>[^/\\r\\n]+?)/\\((?<Actor>.*?)\\)(?: \\(mob_\\d+\\))?:? (?:\\(LOOC\\) )?(?:\\(spans:[^\\r\\n]*?\\) )?\"(?<Speech>[\\s\\S]*)\"(?: \\((?<Area>[^()\\r\\n]+?)\\s*\\(-?\\d+,\\s*-?\\d+,\\s*-?\\d+\\)\\))?$",
+  "extractTags": {
+    "Ckey": "@Ckey",
+    "Actor": "@Actor",
+    "Speech": "@Speech",
+    "Area": "@Area"
+  },
+  "tagKinds": {
+    "Ckey": "CKey",
+    "Actor": "CharacterName",
+    "Speech": "Text",
+    "Area": "Area"
+  },
+  "formatString": "{Actor} {Ckey} \"{Speech}\" {Area}",
+  "extractCoord": "\\([^()\\r\\n]+?\\(\\s*(?<x>-?\\d+)\\s*,\\s*(?<y>-?\\d+)\\s*,\\s*(?<z>-?\\d+)\\s*\\)\\s*\\)"
+}

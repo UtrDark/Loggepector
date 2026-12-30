@@ -1,0 +1,19 @@
+{
+  "type": "RADIO",
+  "match": "^(?<Ckey>[^/\\r\\n]+?)/\\((?<Actor>.*?)\\)(?: \\(mob_\\d+\\))?:? (?:\\(LOOC\\) )?(?:\\(spans:[^\\r\\n]*?\\) )?\"(?<Speech>[\\s\\S]*)\"(?<Suffix>[^\"\\r\\n]+?)(?:[ \\t]+\\((?<Area>[^()\\r\\n]+?)\\s*\\((?<x>-?\\d+)\\s*,\\s*(?<y>-?\\d+)\\s*,\\s*(?<z>-?\\d+)\\)\\))?$",
+  "extractTags": {
+    "Actor": "@Actor",
+    "Ckey": "@Ckey",
+    "Speech": "@Speech",
+    "Suffix": "@Suffix",
+    "Area": "@Area"
+  },
+  "tagKinds": {
+    "Actor": "CharacterName",
+    "Ckey": "CKey",
+    "Speech": "Text",
+    "Suffix": "Text",
+    "Area": "Area"
+  },
+  "formatString": "{Actor} {Ckey} \"{Speech}\"{Suffix} {Area}"
+}
