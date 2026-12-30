@@ -8,6 +8,7 @@ namespace Loggepector.Services;
 
 public interface ILogService
 {
+    (Guid Id, IReadOnlyList<ILogEntry> Entries) CurrentRound { get; }
     int Count { get; }
     TimeSpan Duration { get; }
     DateTime StartTime { get; }

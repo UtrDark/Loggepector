@@ -145,6 +145,27 @@ public partial class MainWindowViewModel : ViewModelBase
         }
     }
 
+    private readonly IMcpService _mcpService;
+    public bool IsMcpRunning => _mcpService.IsRunning;
+
+    [RelayCommand]
+    private async Task ToggleMcpAsync()
+    {
+        try
+        {
+            if (IsMcpRunning) await _mcpService.StopAsync();
+            else await _mcpService.StartAsync(this);
+        }
+        catch (Exception error)
+        {
+            ErrorMessage = $"MCP: {error.Message}";
+        }
+        finally
+        {
+            OnPropertyChanged(nameof(IsMcpRunning));
+        }
+    }
+
     private readonly IWebSocketCaptureService _webSocketService;
     public WebSocketViewModel CreateWebSocket() => new(_webSocketService);
 
@@ -323,9 +344,10 @@ public partial class MainWindowViewModel : ViewModelBase
     public string TimeLabel => $"От {TimeSpan.FromSeconds(FromSecond):c} до {TimeSpan.FromSeconds(ToSecond):c} · Всего {TimeSpan.FromSeconds(MaximumSecond):c}";
     public string CountLabel => $"Показано: {Logs.Count:N0} · Всего: {TotalCount:N0}";
 
-    public MainWindowViewModel(ILogService logService, ILogSourceRouter logSourceRouter, IMapPreparationService mapPreparation, IMapViewService mapViewService, IThemeService themeService, IRoundEndStyleService roundEndStyle, IEmojiService emojiService, IUpdateService updateService, IWebSocketCaptureService webSocketService)
+    public MainWindowViewModel(ILogService logService, ILogSourceRouter logSourceRouter, IMapPreparationService mapPreparation, IMapViewService mapViewService, IThemeService themeService, IRoundEndStyleService roundEndStyle, IEmojiService emojiService, IUpdateService updateService, IWebSocketCaptureService webSocketService, IMcpService mcpService)
     {
         _webSocketService = webSocketService;
+        _mcpService = mcpService;
         _updateService = updateService;
         _emojiService = emojiService;
         _roundEndStyle = roundEndStyle;

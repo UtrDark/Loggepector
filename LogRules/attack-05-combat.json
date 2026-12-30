@@ -1,6 +1,6 @@
 {
   "type": "ATTACK",
-  "match": "^(?:(?<Ckey>[^/\\r\\n]+?)/\\((?<Actor>[^)\\r\\n]+)\\)|(?<Actor>[^(\\r\\n]+?))(?: \\(mob_\\d+\\))? (?<Action>attacked|shot|injected|attempted to inject|fired at) (?:(?<TargetKey>[^/\\r\\n]+?)/\\((?<Target>[^)\\r\\n]+)\\)|(?<Target>[^(\\r\\n]+?))(?: \\(mob_\\d+\\))? with (?<Item>[^()\\r\\n]+?)(?: \\((?:COMBAT MODE: (?:(?<Help>0)|(?<Harm>1))|DAMTYPE: (?<Damage>[^)]+)|NEW(?<HP>HP: [^)]+))\\))+(?: \\((?<Area>[^()\\r\\n]+?)\\s*\\((?<x>-?\\d+)\\s*,\\s*(?<y>-?\\d+)\\s*,\\s*(?<z>-?\\d+)\\)\\))?$",
+  "match": "^(?:(?<Ckey>[^/\\r\\n]+?)/\\((?<Actor>(?:[^()\\r\\n]|\\([^()\\r\\n]*\\))+)\\)|(?<Actor>[^(\\r\\n]+?))(?: \\(mob_\\d+\\))? (?<Action>attacked|shot|injected|attempted to inject|fired at|threw and hit)[ \\t]+(?:(?<TargetKey>[^/\\r\\n]+?)/\\((?<Target>(?:[^()\\r\\n]|\\([^()\\r\\n]*\\))+)\\)|(?<Target>\\[[^\\]\\r\\n]+\\]|[^(\\r\\n]+?))(?: \\(mob_\\d+\\))? with (?<Item>(?:[^()\\r\\n]|\\((?!(?:COMBAT MODE|DAMTYPE|NEWHP):)[^()\\r\\n]*\\))+?)(?: \\((?:COMBAT MODE: (?:(?<Help>0)|(?<Harm>1))|DAMTYPE: (?<Damage>[^)]+)|NEW(?<HP>HP: [^)]+))\\))+(?:[ \\t]+\\((?<Area>[^()\\r\\n]+?)\\s*\\((?<x>-?\\d+)\\s*,\\s*(?<y>-?\\d+)\\s*,\\s*(?<z>-?\\d+)\\)\\))?[ \\t]*$",
   "extractTags": {
     "Ckey": "@Ckey",
     "Actor": "@Actor",

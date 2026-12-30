@@ -26,7 +26,9 @@ public static class ProjectScope
         builder.Register(_ => new MapPreparationService()).As<IMapPreparationService>().SingleInstance();
         builder.Register(_ => new MapViewService()).As<IMapViewService>().SingleInstance();
         builder.Register(scope => new MainWindowViewModel(scope.Resolve<ILogService>(), scope.Resolve<ILogSourceRouter>(),
-            scope.Resolve<IMapPreparationService>(), scope.Resolve<IMapViewService>(), scope.Resolve<IThemeService>(), scope.Resolve<IRoundEndStyleService>(), scope.Resolve<IEmojiService>(), scope.Resolve<IUpdateService>(), scope.Resolve<IWebSocketCaptureService>())).SingleInstance();
+            scope.Resolve<IMapPreparationService>(), scope.Resolve<IMapViewService>(), scope.Resolve<IThemeService>(), scope.Resolve<IRoundEndStyleService>(), scope.Resolve<IEmojiService>(), scope.Resolve<IUpdateService>(), scope.Resolve<IWebSocketCaptureService>(), scope.Resolve<IMcpService>())).SingleInstance();
+        builder.Register(scope => new McpService(scope.Resolve<ILogService>()))
+            .As<IMcpService>().SingleInstance();
         return builder.Build();
     }
 }

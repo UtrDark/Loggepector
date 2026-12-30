@@ -1,0 +1,26 @@
+{
+  "type": "ATTACK",
+  "match": "^(?:(?<Ckey>[^/\\r\\n]+?)/\\((?<Actor>(?:[^()\\r\\n]|\\([^()\\r\\n]*\\))+)\\)|(?<Actor>[^(\\r\\n]+?))(?: \\(mob_\\d+\\))? (?<Action>punched|kicked|shoved|attempted to punch|attempted to kick|attempted to shove|tackled|pinned|hit)[ \\t]+(?:(?<TargetKey>[^/\\r\\n]+?)/\\((?<Target>(?:[^()\\r\\n]|\\([^()\\r\\n]*\\))+)\\)|(?<Target>\\[[^\\]\\r\\n]+\\]|[^(\\r\\n]+?))(?: \\(mob_\\d+\\))?(?<Details> (?:with|into) [^\\r\\n]+?)?(?:[ \\t]+\\(NEW(?<HP>HP: [^)]+)\\))(?:[ \\t]+\\((?<Area>[^()\\r\\n]+?)\\s*\\((?<x>-?\\d+)\\s*,\\s*(?<y>-?\\d+)\\s*,\\s*(?<z>-?\\d+)\\)\\))?[ \\t]*$",
+  "extractTags": {
+    "Ckey": "@Ckey",
+    "Actor": "@Actor",
+    "Action": "@Action",
+    "TargetKey": "@TargetKey",
+    "Target": "@Target",
+    "Details": "@Details",
+    "HP": "@HP",
+    "Area": "@Area"
+  },
+  "tagKinds": {
+    "Ckey": "CKey",
+    "Actor": "CharacterName",
+    "Action": "Action",
+    "TargetKey": "CKey",
+    "Target": "CharacterName",
+    "Details": "Text",
+    "HP": "Health",
+    "Area": "Area"
+  },
+  "formatString": "{Ckey} {Actor} {Action} {TargetKey} {Target}{Details} {HP} {Area}",
+  "extractCoord": "\\((?<x>-?\\d+)\\s*,\\s*(?<y>-?\\d+)\\s*,\\s*(?<z>-?\\d+)\\)"
+}

@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using Loggepector.Services;
 using Autofac;
 using Avalonia;
@@ -28,10 +29,18 @@ public partial class App : Application
             DisableAvaloniaDataAnnotationValidation();
             var scope = ProjectScope.Build();
             var webSocket = scope.Resolve<IWebSocketCaptureService>();
+            var mcp = scope.Resolve<IMcpService>();
             desktop.Exit += (_, _) =>
             {
                 webSocket.Stop();
-                scope.Dispose();
+                try
+                {
+                    Task.Run(mcp.StopAsync).GetAwaiter().GetResult();
+                }
+                finally
+                {
+                    scope.Dispose();
+                }
             };
             webSocket.Start();
             string? themeError = null;

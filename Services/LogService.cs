@@ -18,6 +18,15 @@ public sealed class LogService(IPlayerJoinService playerJoinService) : ILogServi
         @"^\[[^\]\r\n]+\] DEBUG: ?Loading (?<map>[^\r\n]+?)\.{3}[ \t]*$", RegexOptions.Compiled);
     private Snapshot? _snapshot;
 
+    public (Guid Id, IReadOnlyList<ILogEntry> Entries) CurrentRound
+    {
+        get
+        {
+            var snapshot = Volatile.Read(ref _snapshot);
+            return snapshot is null ? (Guid.Empty, Array.Empty<ILogEntry>()) : (snapshot.Id, snapshot.Entries);
+        }
+    }
+
     public int Count => Volatile.Read(ref _snapshot)?.Count ?? 0;
 
     public DateTime StartTime => (Volatile.Read(ref _snapshot)
@@ -125,5 +134,8 @@ public sealed class LogService(IPlayerJoinService playerJoinService) : ILogServi
     }
 
     private sealed record Snapshot(DateTime StartTime, TimeSpan Duration, int Count, ILogEntry[] Entries,
-        Dictionary<string, Regex> Players, string? MapName, string? RoundEndHtml);
+        Dictionary<string, Regex> Players, string? MapName, string? RoundEndHtml)
+    {
+        public Guid Id { get; } = Guid.NewGuid();
+    }
 }

@@ -3,12 +3,10 @@
   "match": "^[a-zA-Z0-9_@-]+ \\(usr:[^\\r\\n]*?\\)\\s*:\\s*\\S",
   "extractTags": {
     "Ckey": "^(?<value>[a-zA-Z0-9_@-]+) ",
-    "Context": " \\((?<value>usr:[^\\r\\n]*?)\\)\\s*:",
     "Action": "\\)\\s*:\\s*(?<value>[\\s\\S]+)$"
   },
   "tagKinds": {
-    "Ckey": "CKey",
-    "Context": "Text"
+    "Ckey": "CKey"
   },
-  "formatString": "{Ckey} ({Context}) : {Action}"
+  "formatString": "{Ckey} : {Action}"
 }

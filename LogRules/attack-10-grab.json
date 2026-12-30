@@ -1,6 +1,6 @@
 {
   "type": "ATTACK",
-  "match": "^(?:(?<Ckey>[^/\\r\\n]+?)/\\((?<Actor>[^)\\r\\n]+)\\)|(?<Actor>[^(\\r\\n]+?))(?: \\(mob_\\d+\\))? (?<Action>grabbed) (?:(?<TargetKey>[^/\\r\\n]+?)/\\((?<Target>[^)\\r\\n]+)\\)|(?<Target>[^(\\r\\n]+?))(?: \\(mob_\\d+\\))? (?<Item>passive grab|aggressive grab|neck grab|kill grab)(?<Details>[^()\\r\\n]*)(?: \\((?<Area>[^()\\r\\n]+?)\\s*\\(-?\\d+,\\s*-?\\d+,\\s*-?\\d+\\)\\))?$",
+  "match": "^(?:(?<Ckey>[^/\\r\\n]+?)/\\((?<Actor>(?:[^()\\r\\n]|\\([^()\\r\\n]*\\))+)\\)|(?<Actor>[^(\\r\\n]+?))(?: \\(mob_\\d+\\))? (?<Action>grabbed)[ \\t]+(?:(?<TargetKey>[^/\\r\\n]+?)/\\((?<Target>(?:[^()\\r\\n]|\\([^()\\r\\n]*\\))+)\\)|(?<Target>\\[[^\\]\\r\\n]+\\]|[^(\\r\\n]+?))(?: \\(mob_\\d+\\))? (?<Item>passive grab|aggressive grab|neck grab|kill grab)(?<Details>[^()\\r\\n]*?)(?:[ \\t]+\\(NEW(?<HP>HP: [^)]+)\\))?(?:[ \\t]+\\((?<Area>[^()\\r\\n]+?)\\s*\\((?<x>-?\\d+)\\s*,\\s*(?<y>-?\\d+)\\s*,\\s*(?<z>-?\\d+)\\)\\))?[ \\t]*$",
   "extractTags": {
     "Ckey": "@Ckey",
     "Actor": "@Actor",
@@ -9,7 +9,8 @@
     "Target": "@Target",
     "Item": "@Item",
     "Details": "@Details",
-    "Area": "@Area"
+    "Area": "@Area",
+    "HP": "@HP"
   },
   "tagKinds": {
     "Ckey": "CKey",
@@ -19,8 +20,9 @@
     "Target": "CharacterName",
     "Item": "Item",
     "Details": "Text",
-    "Area": "Area"
+    "Area": "Area",
+    "HP": "Health"
   },
-  "formatString": "{Ckey} {Actor} {Action} {TargetKey} {Target} {Item}{Details} {Area}",
+  "formatString": "{Ckey} {Actor} {Action} {TargetKey} {Target} {Item}{Details} {HP} {Area}",
   "extractCoord": "\\([^()\\r\\n]+?\\(\\s*(?<x>-?\\d+)\\s*,\\s*(?<y>-?\\d+)\\s*,\\s*(?<z>-?\\d+)\\s*\\)\\s*\\)"
 }

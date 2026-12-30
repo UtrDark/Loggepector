@@ -47,8 +47,12 @@
                     </Flyout>
                 </Button.Flyout>
             </Button>
-            <TextBlock Grid.Column="2" Text="{Binding FileName}" Margin="16,0,0,0"
-                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            <DockPanel Grid.Column="2" HorizontalAlignment="Left" Margin="16,0,0,0">
+                <ToggleSwitch DockPanel.Dock="Right" Margin="16,0,0,0" OnContent="MCP" OffContent="MCP" VerticalAlignment="Center"
+                              IsChecked="{Binding IsMcpRunning, Mode=OneWay}" Command="{Binding ToggleMcpCommand}"
+                              ToolTip.Tip="Локальный MCP-сервер · http://127.0.0.1:4243/mcp" />
+                <TextBlock Text="{Binding FileName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
             <Button Grid.Column="3" Content="Roundend" Click="OpenRoundEnd" IsVisible="{Binding HasRoundEnd}"
                     IsEnabled="{Binding CanOpenFile}" Margin="8,0,0,0" />
             <Button Grid.Column="4" Content="{Binding ThemeButtonText}" Command="{Binding ToggleThemeCommand}"
@@ -86,8 +90,8 @@
         </Grid>
 
         <StackPanel Grid.Row="5" Margin="0,0,0,6" Spacing="4">
-            <DockPanel LastChildFill="False" HorizontalAlignment="Left">
-            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="6">
+            <WrapPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6">
                 <Button Content="Типы ▾" IsEnabled="{Binding CanOpenFile}">
                     <Button.Flyout>
                         <Flyout>
@@ -153,7 +157,7 @@
             <CheckBox Content="Relative" IsChecked="{Binding Relative, Mode=TwoWay}" Margin="12,0,0,0" />
             <CheckBox Content="Show raw" IsChecked="{Binding ShowRaw, Mode=TwoWay}" Margin="12,0,0,0" />
             <CheckBox Content="Show area" IsChecked="{Binding ShowArea, Mode=TwoWay}" Margin="12,0,0,0" />
-            </DockPanel>
+            </WrapPanel>
             <WrapPanel>
                 <CheckBox Content="Соседние" IsChecked="{Binding CaptureSameType, Mode=TwoWay}" Margin="0,0,8,0" />
                 <NumericUpDown Value="{Binding NeighborCount, Mode=TwoWay}" Minimum="0" Maximum="100"
