@@ -1,5 +1,6 @@
 ﻿using Avalonia;
 using System;
+using Loggepector.Services;
 
 namespace Loggepector;
 
@@ -9,8 +10,15 @@ sealed class Program
     // SynchronizationContext-reliant code before AppMain is called: things aren't initialized
     // yet and stuff might break.
     [STAThread]
-    public static void Main(string[] args) => BuildAvaloniaApp()
-        .StartWithClassicDesktopLifetime(args);
+    public static void Main(string[] args)
+    {
+        if (args is ["--apply-update", var parent, var executable] && int.TryParse(parent, out var parentId))
+        {
+            ReleaseInstaller.Apply(parentId, executable);
+            return;
+        }
+        BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    }
 
     // Avalonia configuration, don't remove; also used by visual designer.
     public static AppBuilder BuildAvaloniaApp()

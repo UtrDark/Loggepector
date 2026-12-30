@@ -122,6 +122,8 @@ jobs:
             repository = "https://github.com/$env:GITHUB_REPOSITORY"
             commit = $commit.Trim()
             tag = $env:RELEASE_TAG
+            mode = "${{ matrix.mode }}"
+            updateProtocol = 1
           } | ConvertTo-Json
           $output = Join-Path $PWD "artifacts/${{ matrix.rid }}/${{ matrix.mode }}/build-info.json"
           [System.IO.File]::WriteAllText($output, $metadata, [System.Text.UTF8Encoding]::new($false))

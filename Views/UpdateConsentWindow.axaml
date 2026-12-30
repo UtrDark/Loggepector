@@ -4,11 +4,11 @@
         Title="Проверка обновлений" Width="510" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner">
     <StackPanel Margin="20" Spacing="16">
-        <TextBlock Text="Разрешить проверку обновлений?" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
-        <TextBlock Text="При запуске приложение будет обращаться к api.github.com для проверки новых релизов. Логи не отправляются. Ваш выбор сохранится и будет действовать при следующих запусках." TextWrapping="Wrap" />
+        <TextBlock x:Name="Question" Text="Разрешить проверку обновлений?" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <TextBlock x:Name="Details" Text="При запуске приложение будет обращаться к api.github.com для проверки новых релизов. Логи не отправляются. Ваш выбор сохранится и будет действовать при следующих запусках." TextWrapping="Wrap" />
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
-            <Button Content="Не разрешать" Click="Decline" />
-            <Button Content="Разрешить" Click="Approve" />
+            <Button x:Name="DeclineButton" Content="Не разрешать" Click="Decline" />
+            <Button x:Name="ApproveButton" Content="Разрешить" Click="Approve" />
         </StackPanel>
     </StackPanel>
 </Window>

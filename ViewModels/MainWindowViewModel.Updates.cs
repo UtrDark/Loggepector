@@ -18,6 +18,7 @@ public partial class MainWindowViewModel
 
     [ObservableProperty] private string _updateCheckStatus = string.Empty;
     [ObservableProperty] private bool _updateCheckFailed;
+    public Uri? UpdateAsset { get; private set; }
     public bool HasUpdate => AvailableUpdate is not null;
     public IBrush UpdateNoticeColor => Brush.Parse(IsDarkTheme ? "#E6C351" : "#806000");
 
@@ -26,6 +27,7 @@ public partial class MainWindowViewModel
         try
         {
             var update = await _updateService.CheckAsync(requestConsent, cancellationToken);
+            UpdateAsset = update.Asset;
             AvailableUpdate = update.Url;
             UpdateCheckStatus = update.Description;
         }

@@ -17,13 +17,14 @@ using Avalonia.Threading;
 using Avalonia.Platform.Storage;
 using Loggepector.ViewModels;
 using Loggepector.Models;
+using Loggepector.Services;
 
 namespace Loggepector.Views;
-
 public partial class MainWindow : Window
 {
     private readonly CancellationTokenSource _mapPreparationCancellation = new();
     private MapViewWindow? _mapWindow;
+
     private bool _isCopyingLogs;
     private NativeWebDialog? _roundEndBrowser;
     private readonly List<PlayersInfoWindow> _playerWindows = new();
@@ -51,7 +52,15 @@ public partial class MainWindow : Window
     private async void CheckForUpdates(object? sender, EventArgs e)
     {
         Opened -= CheckForUpdates;
-        await ((MainWindowViewModel)DataContext!).CheckForUpdateAsync(RequestUpdateConsentAsync, _mapPreparationCancellation.Token);
+        var model = (MainWindowViewModel)DataContext!;
+        await model.CheckForUpdateAsync(RequestUpdateConsentAsync, _mapPreparationCancellation.Token);
+        if (_mapPreparationCancellation.IsCancellationRequested) return;
+        if (File.Exists(Path.Combine(AppContext.BaseDirectory, "update-error.txt")))
+        {
+            model.ErrorMessage = "Предыдущее обновление завершилось с ошибкой. Подробности в update-error.txt.";
+            return;
+        }
+        if (model.UpdateAsset is not null) await InstallUpdateAsync();
     }
 
     private async Task<bool?> RequestUpdateConsentAsync(CancellationToken cancellationToken)
@@ -68,11 +77,35 @@ public partial class MainWindow : Window
         return result;
     }
 
+    private bool _installingUpdate;
+
+    private async Task InstallUpdateAsync()
+    {
+        var model = (MainWindowViewModel)DataContext!;
+        if (_installingUpdate || model.UpdateAsset is not { } asset) return;
+        _installingUpdate = true;
+        try
+        {
+            if (await new UpdateConsentWindow(model.UpdateCheckStatus).ShowDialog<bool?>(this) != true) return;
+            model.UpdateCheckStatus = "Скачивание обновления…";
+            await ReleaseInstaller.PrepareAsync(asset, _mapPreparationCancellation.Token);
+            Close();
+        }
+        catch (OperationCanceledException) when (_mapPreparationCancellation.IsCancellationRequested) { }
+        catch (Exception exception) { model.ErrorMessage = $"Не удалось подготовить обновление. {exception.Message}"; }
+        finally { _installingUpdate = false; }
+    }
+
     private async void OpenUpdateRelease(object? sender, RoutedEventArgs e)
     {
         var model = (MainWindowViewModel)DataContext!;
         try
         {
+            if (model.UpdateAsset is not null)
+            {
+                await InstallUpdateAsync();
+                return;
+            }
             var address = model.AvailableUpdate ?? throw new InvalidOperationException("Не задан адрес релиза.");
             if (!await Launcher.LaunchUriAsync(address))
                 model.ErrorMessage = "Не удалось открыть страницу обновления в браузере.";

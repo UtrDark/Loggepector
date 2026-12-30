@@ -84,6 +84,8 @@ public sealed class UpdateService : IUpdateService
             if (comparison.RootElement.GetProperty("status").GetString() != "ahead")
                 return new ReleaseUpdate(null, description);
         }
-        return new ReleaseUpdate(new Uri($"https://github.com/{owner}/{name}/releases/tag/{Uri.EscapeDataString(latestTag)}"), description);
+        var mode = build.RootElement.TryGetProperty("mode", out var modeValue) ? modeValue.GetString() : null;
+        var asset = ReleaseInstaller.FindAsset(release.RootElement, address, latestTag, mode);
+        return new ReleaseUpdate(new Uri($"https://github.com/{owner}/{name}/releases/tag/{Uri.EscapeDataString(latestTag)}"), description, asset);
     }
 }
